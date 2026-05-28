@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DHI | Dizziness Handicap Inventory</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      color: #0b4f8a;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .question {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .question p {
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    .category {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #eef4ff;
+      color: #0b4f8a;
+    }
+
+    .options label {
+      display: block;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .options label:hover {
+      background: #f0f6ff;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      background: #0b4f8a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: #083b66;
+    }
+
+    .result {
+      display: none;
+      margin-top: 35px;
+      padding: 25px;
+      border-radius: 14px;
+      background: #f8fbff;
+      border: 2px solid #d6e6ff;
+    }
+
+    .score-box {
+      margin-bottom: 18px;
+      padding: 16px;
+      border-radius: 10px;
+      background: white;
+      border: 1px solid #ddd;
+    }
+
+    .score-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .total {
+      font-size: 28px;
+      font-weight: bold;
+      color: #0b4f8a;
+      margin-bottom: 20px;
+    }
+
+    .interpretation {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 12px;
+      background: white;
+      border-left: 6px solid #0b4f8a;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+      color: #777;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Dizziness Handicap Inventory (DHI)</h1>
+    <p class="subtitle">
+      Test de Discapacidad Vestibular – Homologación lingüística nacional
+    </p>
+
+    <form id="dhiForm">
+      <div id="questions"></div>
+
+      <button type="button" onclick="calculateDHI()">
+        Ver resultado
+      </button>
+    </form>
+
+    <div id="result" class="result">
+      <div class="total" id="totalScore"></div>
+
+      <div class="score-box">
+        <div class="score-title">Subpuntaje emocional (E)</div>
+        <div id="emotional"></div>
+      </div>
+
+      <div class="score-box">
+        <div class="score-title">Subpuntaje funcional (F)</div>
+        <div id="functional"></div>
+      </div>
+
+      <div class="score-box">
+        <div class="score-title">Subpuntaje físico (FI)</div>
+        <div id="physical"></div>
+      </div>
+
+      <div class="interpretation" id="interpretation"></div>
+    </div>
+
+    <div class="footer">
+      Screening vestibular automatizado
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { text: '¿Cúando usted mira hacia arriba se siente más mareado(a) o aumenta su problema?', category: 'FI' },
+      { text: '¿Debido a su problema o mareo se siente como fracasado(a)?', category: 'E' },
+      { text: '¿Debido a su mareo o problema evita hacer viajes de placer o hacer alguna diligencia?', category: 'F' },
+      { text: 'Cuando camina por los pasillos de un supermercado ¿siente que aumenta su problema o el mareo?', category: 'FI' },
+      { text: '¿A causa de su problema o del mareo le cuesta acostarse o levantarse de la cama?', category: 'F' },
+      { text: '¿Debido a su problema o el mareo trata de participar lo menos posible en actividades sociales?', category: 'F' },
+      { text: '¿A causa de su problema o mareo le cuesta leer?', category: 'F' },
+      { text: '¿Al realizar actividades exigentes aumenta su problema o mareo?', category: 'FI' },
+      { text: '¿Debido a su problema o por el mareo tiene miedo de salir solo(a)?', category: 'E' },
+      { text: '¿A causa de su problema o mareo se siente incómodo(a) frente a otras personas?', category: 'E' },
+      { text: '¿Al hacer movimientos rápidos de cabeza aumenta su problema o mareo?', category: 'FI' },
+      { text: '¿Debido a su problema o mareo evita las alturas?', category: 'F' },
+      { text: '¿Al darse vuelta en la cama siente que aumenta su problema o el mareo?', category: 'FI' },
+      { text: '¿Debido a su problema o mareo le cuesta hacer trabajos pesados de la casa?', category: 'F' },
+      { text: '¿Debido a su problema o mareo se avergüenza pensando que otros crean que está borracho(a)?', category: 'E' },
+      { text: '¿A consecuencia de su problema o mareo le cuesta caminar solo(a)?', category: 'F' },
+      { text: '¿Al bajar de la vereda a la calle aumenta su problema o mareo?', category: 'FI' },
+      { text: '¿Debido a su problema o mareo le cuesta concentrarse?', category: 'E' },
+      { text: '¿Debido a su problema o mareo le cuesta caminar en la oscuridad?', category: 'F' },
+      { text: '¿A consecuencia de su problema o mareo tiene miedo de quedarse solo(a) en casa?', category: 'E' },
+      { text: '¿Debido a su problema o mareo se siente incapaz o inútil?', category: 'E' },
+      { text: '¿A consecuencia de su problema o mareo ha tenido dificultades con familiares o amigos?', category: 'E' },
+      { text: '¿Debido a su problema o mareo se siente deprimido(a) o triste?', category: 'E' },
+      { text: '¿El mareo ha interferido con su trabajo o responsabilidades familiares?', category: 'F' },
+      { text: '¿Al agacharse o inclinarse hacia adelante aumenta su problema o mareo?', category: 'FI' }
+    ];
+
+    const emotionalIndexes = [1,8,9,14,17,19,20,21,22];
+    const functionalIndexes = [2,4,5,6,11,13,15,18,23];
+    const physicalIndexes = [0,3,7,10,12,16,24];
+
+    const container = document.getElementById('questions');
+
+    questions.forEach((q, index) => {
+      const div = document.createElement('div');
+      div.className = 'question';
+
+      div.innerHTML = `
+        <p>${index + 1}. ${q.text}</p>
+        <span class="category">Categoría: ${q.category}</span>
+        <div class="options">
+          <label><input type="radio" name="q${index}" value="4" required> Siempre</label>
+          <label><input type="radio" name="q${index}" value="2"> A veces</label>
+          <label><input type="radio" name="q${index}" value="0"> Nunca</label>
+        </div>
+      `;
+
+      container.appendChild(div);
+    });
+
+    function calculateDHI() {
+      const form = document.getElementById('dhiForm');
+      const data = new FormData(form);
+
+      let answers = [];
+      let total = 0;
+
+      for (let value of data.values()) {
+        const num = Number(value);
+        answers.push(num);
+        total += num;
+      }
+
+      if (answers.length < 25) {
+        alert('Por favor responda todas las preguntas.');
+        return;
+      }
+
+      let emotional = 0;
+      let functional = 0;
+      let physical = 0;
+
+      emotionalIndexes.forEach(i => emotional += answers[i]);
+      functionalIndexes.forEach(i => functional += answers[i]);
+      physicalIndexes.forEach(i => physical += answers[i]);
+
+      document.getElementById('result').style.display = 'block';
+
+      document.getElementById('totalScore').innerHTML = `Puntaje total DHI: ${total} / 100`;
+
+      document.getElementById('emotional').innerHTML = `${emotional} / 36`;
+      document.getElementById('functional').innerHTML = `${functional} / 36`;
+      document.getElementById('physical').innerHTML = `${physical} / 28`;
+
+      let interpretation = '';
+
+      if (total <= 30) {
+        interpretation = `
+          <h2>Discapacidad vestibular leve</h2>
+          <p>
+            El puntaje obtenido sugiere un impacto leve del mareo sobre las actividades diarias.
+          </p>
+        `;
+      } else if (total <= 60) {
+        interpretation = `
+          <h2>Discapacidad vestibular moderada</h2>
+          <p>
+            El puntaje obtenido sugiere un impacto moderado del mareo sobre la funcionalidad y calidad de vida.
+          </p>
+        `;
+      } else {
+        interpretation = `
+          <h2>Discapacidad vestibular severa</h2>
+          <p>
+            El puntaje obtenido sugiere un impacto importante del mareo sobre la funcionalidad y calidad de vida.
+            Se recomienda evaluación clínica especializada.
+          </p>
+        `;
+      }
+
+      document.getElementById('interpretation').innerHTML = interpretation;
+
+      document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
